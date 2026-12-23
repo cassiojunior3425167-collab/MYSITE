@@ -158,7 +158,7 @@ const l=(d,k,f,m)=>(d.data||[]).slice(0,10).map((x,i)=>`<div class=r><span>${['�
 const el=$('#rk');if(el)el.innerHTML='<h3>⭐ Maior pontuação</h3>'+l(b,'best_score',x=>x,'normal')+'<h3>🚫 No Coin</h3>'+l(a,'best_nocoin_time',fmt,'nocoin')})}
 const ver=(u,m)=>T(async()=>{const d=await rpc('get_replay',{p_username:u,p_mode:m});if(!d||!d.s||!d.s.length)throw Error('Recorde feito antes da atualização');applyTheme(THM[d.map]?d.map:'sakura');G=mk('replay');G.skin=String(d.skin);G.R=d;G.ei=G.si=0;hide();$('#hud').style.display='flex';flash('▶ Partida de '+u)});
 function replayUpd(dt){const R=G.R,S=R.s;G.t+=dt;while(G.si<S.length-2&&S[G.si+1][0]<=G.t)G.si++;const a=S[G.si],b=S[G.si+1]||a,f=Math.max(0,Math.min(1,(G.t-a[0])/((b[0]-a[0])||1))),mx=i=>a[i]+(b[i]-a[i])*f,ox=G.x;G.pz=mx(1);G.x=mx(2);G.py=mx(3);G.vx=dt?(G.x-ox)/dt:0;G.gr=G.py<.05||Math.abs(b[3]-a[3])<.01;if(a[4]&&G.roll<=0)G.roll=.5;G.roll=Math.max(0,G.roll-dt);G.sp=16+Math.min(G.t*.12,22);
-while(G.ei<R.e.length&&R.e[G.ei][0]<=G.t){const[,k,x,z,L,h,vz,ramp,y]=R.e[G.ei++];G.E.push({k,x,z,L:Math.min(80,L),h,vz,ramp,y,c:TC[G.ei%TC.length]})}
+while(G.ei<R.e.length&&R.e[G.ei][0]<=G.t){const[,k,x,z,L,h,vz,ramp,y]=R.e[G.ei++];G.E.push({k,x,z,L:Math.min(120,L),h,vz,ramp,y,c:TC[G.ei%TC.length]})}
 for(const e of G.E){if(e.vz)e.z+=e.vz*dt;if(e.k=='c'&&Math.abs(G.x-e.x)<.55&&Math.abs(G.pz-e.z)<.6&&Math.abs(G.py+.7-e.y)<.85){e.d=1;G.coins++;chime(G.coins)}}
 G.E=G.E.filter(e=>{const k=!e.d&&e.z+(e.L||0)>G.pz-12;if(!k)rm(e);return k});G.cy+=((3.6+Math.min(G.py,2.8)*.6)-G.cy)*Math.min(1,dt*5);G.cx+=(G.x*.6-G.cx)*Math.min(1,dt*6);
 if(G.t>S[S.length-1][0]){G.dead=true;show('<h1>Fim do replay</h1><button class=s onclick="rank()">Voltar ao ranking</button>'+back)}}
@@ -303,7 +303,7 @@ addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',cl
 // geração
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),pk=a=>a[ri(a.length)];
 const tr=(l,z,L,o)=>G.E.push({k:'t',x:l*LW,z,L:Math.round(L),h:2,c:pk(TC),...o}),bar=(l,z,k)=>G.E.push({k,x:l*LW,z}),co=(l,z,y,vz)=>G.E.push({k:'c',x:l*LW,z,y,vz});
-const tun=(z,L)=>G.E.push({k:'tn',z,L});
+const tun=(z,L)=>G.E.push({k:'tn',x:0,z,L});
 const row=(l,z,n,y,gp=3.6,vz)=>{for(let i=0;i<n;i++)co(l,z+i*gp,y,vz)},arc=(l,z,n=7,b=0)=>{for(let i=0;i<n;i++)co(l,z+i*2.8,b+.9+Math.sin(i/(n-1)*Math.PI)*1.8)};
 const burst=(n,x,y,z,c,o={})=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(o.s0||1,o.s1||3);G.tp.push({x,y,z,l:o.l||.5,c:Array.isArray(c)?pk(c):c,vx:Math.cos(a)*v,vy:rnd(o.y0??.5,o.y1??2.5),vz:Math.sin(a)*v,g:o.g??4,sz:o.sz||1})}};
 const FQ=()=>(G&&G.mode=='demo')?'full':(hud.fq||'low');
@@ -330,7 +330,7 @@ else if(r==3){arc(l,z);a=22}else if(r==4){tr(l,z+25,10,{vz:-9});row((l+2)%3-1,z,
 function gen(){const R=Math.random;if(G.rng)Math.random=G.rng;while(G.gz<G.pz+110){if(G.pat)G.gz+=burla(G.pat)+14;else if(G.t>=G.nt){G.nt=G.t+60+rnd(-10,10);tun(G.gz+8,60+ri(30));flash('🌫 Túnel de névoa à frente!');sfxWarn()}else if(G.t>=45*G.nb){const b=pk(G.nb<2?[3,1,6]:G.nb<3?[1,5,3,6]:G.nb<4?[1,5,2,6]:[2,4,5,1,6]);flash('⚠ BURLA: '+BN[b-1]);sfxWarn();G.gz+=burla(b)+14;G.nb++}else normal()}Math.random=R}
 // física
 function upd(dt){if(G.mode=='replay')return replayUpd(dt);const sp=16+Math.min(G.t*.12,22);G.sp=sp;G.pz+=(G.mode=='demo'?9:sp)*dt;
-if(G.mode=='demo'){G.t+=dt;G.gr=true;skfx(dt);tpu(dt);return}G.t+=dt;gen();if(G.rec){if(G.t>600)G.rec=null;else{if(G.gz!==G.lgz){G.lgz=G.gz;for(const e of G.E)if(!e.lg){e.lg=1;G.rec.e.push([+G.t.toFixed(2),e.k,+e.x.toFixed(1),+e.z.toFixed(1),e.L||0,e.h||0,e.vz||0,e.ramp?1:0,+(e.y||0).toFixed(2)])}}if(G.t>=(G.rt||0)){G.rt=G.t+.1;G.rec.s.push([+G.t.toFixed(2),+G.pz.toFixed(1),+G.x.toFixed(2),+G.py.toFixed(2),G.roll>0?1:0])}}}const lv=Math.floor(G.t/30);if(lv>G.lv){G.lv=lv;flash('⚡ Nível '+(lv+1)+' · mais rápido!');sfxLvl()}
+if(G.mode=='demo'){G.t+=dt;G.gr=true;skfx(dt);tpu(dt);return}G.t+=dt;gen();if(G.rec){if(G.t>600)G.rec=null;else{if(G.gz!==G.lgz){G.lgz=G.gz;for(const e of G.E)if(!e.lg){e.lg=1;G.rec.e.push([+G.t.toFixed(2),e.k,+(e.x||0).toFixed(1),+e.z.toFixed(1),e.L||0,e.h||0,e.vz||0,e.ramp?1:0,+(e.y||0).toFixed(2)])}}if(G.t>=(G.rt||0)){G.rt=G.t+.1;G.rec.s.push([+G.t.toFixed(2),+G.pz.toFixed(1),+G.x.toFixed(2),+G.py.toFixed(2),G.roll>0?1:0])}}}const lv=Math.floor(G.t/30);if(lv>G.lv){G.lv=lv;flash('⚡ Nível '+(lv+1)+' · mais rápido!');sfxLvl()}
 G.dg=(G.dg||0)-dt;{const inT=G.E.some(e=>e.k=='tn'&&G.pz>e.z-4&&G.pz<e.z+e.L+2);G.tf+=((inT?1:0)-G.tf)*Math.min(1,dt*2.5);if(inT&&!G.inT)sfxTun();G.inT=inT}const ox=G.x,d=G.tgt-G.x;{const sp=({soft:12,normal:17,fast:24})[hud.mv]||17,want=Math.max(-24,Math.min(24,d*sp))*(G.dg>0?Math.min(1,.3+G.py/1.3):1);G.sv=(G.sv||0)+(want-(G.sv||0))*Math.min(1,dt*40);G.x+=G.sv*dt;if(Math.abs(G.tgt-G.x)<.012||(Math.sign(G.tgt-G.x)!=Math.sign(d)&&d!=0)){G.x=G.tgt;G.sv=0}G.vx=dt?(G.x-ox)/dt:0}
 G.E.forEach(e=>{if(e.vz)e.z+=e.vz*dt});G.roll=Math.max(0,G.roll-dt);G.jb-=dt;G.vy-=42*dt;G.py+=G.vy*dt;
 const hh=G.roll>0?.7:1.5;let sup=0;const now=G.t;
